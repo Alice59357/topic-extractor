@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>选题拆解器 / The Angle Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400;1,9..144,600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;700;900&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F1EBDE;
+    --paper-2:#E8E0CE;
+    --ink:#1A1714;
+    --ink-soft:#3D3631;
+    --muted:#8C8275;
+    --rule:#1A1714;
+    --accent:#D63A1F;
+    --accent-2:#E8B83C;
+    --highlight:#FFD86B;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--paper);color:var(--ink);font-family:'Manrope','Noto Serif SC',sans-serif;-webkit-font-smoothing:antialiased}
+  body{
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(214,58,31,.04), transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(26,23,20,.05), transparent 50%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.09 0 0 0 0 0.08 0 0 0 0.08 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  .wrap{max-width:1320px;margin:0 auto;padding:32px 48px 120px;position:relative}
+
+  /* ─── MASTHEAD ─────────────────────────────── */
+  .masthead{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    border-bottom:1.5px solid var(--ink);padding-bottom:14px;
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+  }
+  .masthead .left{display:flex;gap:24px;align-items:center}
+  .badge{background:var(--ink);color:var(--paper);padding:4px 10px;letter-spacing:.2em;font-weight:500}
+  .masthead .right{color:var(--muted);text-align:right;line-height:1.6}
+
+  /* ─── HERO ─────────────────────────────── */
+  .hero{
+    padding:64px 0 40px;
+    display:grid;grid-template-columns:1.4fr 1fr;gap:60px;align-items:end;
+    border-bottom:1px solid var(--ink);
+    position:relative;
+  }
+  .hero::before{
+    content:"Nº 01";position:absolute;right:0;top:24px;
+    font-family:'Instrument Serif',serif;font-style:italic;font-size:84px;color:var(--accent);opacity:.18;
+    line-height:1;
+  }
+  .kicker{
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.3em;text-transform:uppercase;
+    color:var(--accent);margin-bottom:18px;display:flex;align-items:center;gap:12px;
+  }
+  .kicker::before{content:"";width:36px;height:1px;background:var(--accent)}
+  h1.title{
+    font-family:'Fraunces',serif;font-weight:300;font-size:clamp(56px,8.5vw,128px);
+    line-height:.88;letter-spacing:-.035em;color:var(--ink);
+    font-variation-settings:"opsz" 144;
+  }
+  h1.title em{
+    font-style:italic;font-weight:400;color:var(--accent);
+    font-family:'Instrument Serif',serif;
+  }
+  h1.title .zh{display:block;font-family:'Noto Serif SC',serif;font-weight:900;font-size:.58em;letter-spacing:-.02em;margin-top:8px;color:var(--ink)}
+  .dek{
+    font-family:'Fraunces',serif;font-style:italic;font-weight:300;font-size:20px;line-height:1.5;
+    color:var(--ink-soft);max-width:340px;border-left:2px solid var(--accent);padding-left:18px;
+  }
+  .dek b{font-style:normal;font-weight:600;background:var(--highlight);padding:0 3px;color:var(--ink)}
+
+  /* ─── EDITOR ─────────────────────────────── */
+  .editor{
+    margin-top:48px;
+    display:grid;grid-template-columns:80px 1fr 260px;gap:24px;
+    align-items:start;
+  }
+  .ed-num{
+    font-family:'Instrument Serif',serif;font-style:italic;font-size:120px;line-height:.8;
+    color:var(--ink);opacity:.85;
+  }
+  .ed-num small{display:block;font-family:'JetBrains Mono',monospace;font-style:normal;font-size:10px;letter-spacing:.25em;color:var(--muted);margin-top:6px}
+  .ed-box{
+    background:rgba(255,253,247,.6);
+    border:1.5px solid var(--ink);
+    position:relative;
+    padding:4px;
+    box-shadow:6px 6px 0 var(--ink);
+  }
+  .ed-box::before{
+    content:"";position:absolute;inset:0;
+    background-image:repeating-linear-gradient(transparent 0,transparent 31px,rgba(26,23,20,.08) 32px);
+    pointer-events:none;
+  }
+  textarea#src{
+    width:100%;min-height:280px;border:none;outline:none;resize:vertical;
+    background:transparent;
+    font-family:'Noto Serif SC',serif;font-size:16px;line-height:32px;color:var(--ink);
+    padding:18px 24px;
+    position:relative;z-index:1;
+  }
+  textarea#src::placeholder{color:rgba(26,23,20,.35);font-style:italic;font-family:'Fraunces',serif}
+  .ed-side{display:flex;flex-direction:column;gap:18px;padding-top:6px}
+  .ed-meta{
+    font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--muted);line-height:1.9;
+  }
+  .ed-meta span{color:var(--ink);font-weight:500}
+  .btn-extract{
+    appearance:none;border:none;cursor:pointer;
+    background:var(--ink);color:var(--paper);
+    padding:24px 28px;
+    font-family:'Fraunces',serif;font-weight:600;font-size:24px;letter-spacing:-.01em;
+    display:flex;align-items:center;justify-content:space-between;
+    transition:all .25s cubic-bezier(.4,0,.2,1);
+    position:relative;overflow:hidden;
+  }
+  .btn-extract:hover{background:var(--accent);transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}
+  .btn-extract:active{transform:translate(0,0);box-shadow:none}
+  .btn-extract em{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400}
+  .btn-extract .arrow{font-family:'JetBrains Mono',monospace;font-size:18px}
+  .btn-extract:disabled{background:var(--muted);cursor:not-allowed;transform:none;box-shadow:none}
+
+  /* loading */
+  .status{
+    margin-top:18px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--muted);min-height:18px;
+  }
+  .status.err{color:var(--accent)}
+  .status .dot{display:inline-block;width:6px;height:6px;background:var(--accent);border-radius:50%;margin-right:8px;animation:blink 1s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+  /* ─── RESULTS ─────────────────────────────── */
+  .results-head{
+    margin-top:88px;padding-top:32px;border-top:3px double var(--ink);
+    display:flex;justify-content:space-between;align-items:baseline;
+  }
+  .results-head h2{
+    font-family:'Fraunces',serif;font-weight:300;font-size:48px;letter-spacing:-.02em;
+  }
+  .results-head h2 em{font-family:'Instrument Serif',serif;color:var(--accent)}
+  .results-head .meta{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+
+  .cards{
+    margin-top:40px;
+    display:grid;grid-template-columns:repeat(12,1fr);gap:28px;
+  }
+  .card{
+    background:#FBF6E9;
+    border:1.5px solid var(--ink);
+    padding:32px 32px 28px;
+    position:relative;
+    box-shadow:6px 6px 0 var(--ink);
+    transition:transform .3s cubic-bezier(.4,0,.2,1),box-shadow .3s;
+    animation:slideIn .6s cubic-bezier(.2,.7,.2,1) backwards;
+    display:flex;flex-direction:column;
+  }
+  .card:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--ink)}
+  .card:nth-child(1){grid-column:span 7;background:#1A1714;color:var(--paper);border-color:var(--paper)}
+  .card:nth-child(1) .c-num{color:var(--accent-2)}
+  .card:nth-child(1) .c-rule{background:var(--paper)}
+  .card:nth-child(1) .c-label{color:var(--accent-2)}
+  .card:nth-child(1) .c-hook{background:rgba(232,184,60,.15);border-left-color:var(--accent-2)}
+  .card:nth-child(1) .copy{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+  .card:nth-child(1) .copy:hover{background:var(--accent-2);color:var(--ink)}
+  .card:nth-child(2){grid-column:span 5}
+  .card:nth-child(3){grid-column:span 5}
+  .card:nth-child(4){grid-column:span 7;background:#F1EBDE}
+  .card:nth-child(5){grid-column:span 12;background:#F8EFD6}
+
+  @keyframes slideIn{
+    from{opacity:0;transform:translateY(24px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  .card:nth-child(1){animation-delay:.05s}
+  .card:nth-child(2){animation-delay:.15s}
+  .card:nth-child(3){animation-delay:.25s}
+  .card:nth-child(4){animation-delay:.35s}
+  .card:nth-child(5){animation-delay:.45s}
+
+  .c-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
+  .c-num{
+    font-family:'Instrument Serif',serif;font-style:italic;font-size:72px;line-height:.8;color:var(--accent);
+  }
+  .c-platform{
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;
+    background:var(--ink);color:var(--paper);padding:5px 10px;align-self:flex-start;
+    white-space:nowrap;
+  }
+  .card:nth-child(1) .c-platform{background:var(--accent);color:#fff}
+  .c-rule{height:1px;background:var(--ink);margin:14px 0 16px;opacity:.4}
+  .c-title{
+    font-family:'Noto Serif SC',serif;font-weight:700;font-size:26px;line-height:1.35;letter-spacing:-.01em;
+    margin-bottom:14px;
+  }
+  .card:nth-child(1) .c-title{font-size:32px;font-weight:900}
+  .c-label{
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:8px;
+  }
+  .c-label::before{content:"§";font-family:'Fraunces',serif;font-size:14px}
+  .c-point{
+    font-family:'Fraunces',serif;font-size:16px;line-height:1.55;color:inherit;
+    margin-bottom:20px;font-weight:400;
+  }
+  .c-hook{
+    background:rgba(214,58,31,.08);border-left:3px solid var(--accent);
+    padding:14px 16px;margin-bottom:20px;
+    font-family:'Noto Serif SC',serif;font-size:15px;line-height:1.65;font-style:normal;
+    position:relative;
+  }
+  .c-hook::before{
+    content:"前 3 秒";position:absolute;top:-8px;left:12px;
+    background:inherit;background:#FBF6E9;
+    font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.2em;color:var(--accent);
+    padding:0 6px;
+  }
+  .card:nth-child(1) .c-hook::before{background:#1A1714;color:var(--accent-2)}
+  .card:nth-child(4) .c-hook::before{background:#F1EBDE}
+  .card:nth-child(5) .c-hook::before{background:#F8EFD6}
+
+  .c-bottom{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:8px}
+  .copy{
+    appearance:none;border:1.5px solid var(--ink);background:transparent;color:var(--ink);
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    padding:10px 16px;cursor:pointer;transition:all .2s;
+    display:flex;align-items:center;gap:8px;
+  }
+  .copy:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .copy.done{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .card:nth-child(1) .copy.done{background:var(--accent-2);color:var(--ink);border-color:var(--accent-2)}
+  .c-sig{
+    font-family:'Instrument Serif',serif;font-style:italic;font-size:14px;color:var(--muted);
+  }
+
+  /* footer */
+  footer{
+    margin-top:120px;padding-top:24px;border-top:1px solid var(--ink);
+    display:flex;justify-content:space-between;
+    font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);
+  }
+  footer em{font-family:'Instrument Serif',serif;font-style:italic;color:var(--ink);text-transform:none;letter-spacing:0;font-size:14px}
+
+  /* selection */
+  ::selection{background:var(--accent);color:#fff}
+
+  /* responsive */
+  @media (max-width:880px){
+    .wrap{padding:20px 22px 80px}
+    .hero{grid-template-columns:1fr;gap:24px}
+    .hero::before{font-size:54px;top:8px}
+    .dek{max-width:none}
+    .editor{grid-template-columns:1fr}
+    .ed-num{font-size:64px}
+    .cards{gap:18px}
+    .card,.card:nth-child(n){grid-column:span 12}
+    .results-head{flex-direction:column;gap:8px;align-items:flex-start}
+    .results-head h2{font-size:36px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- MASTHEAD -->
+  <header class="masthead">
+    <div class="left">
+      <span class="badge">The Angle Desk</span>
+      <span>选题 / Story Selection</span>
+    </div>
+    <div class="right">
+      <div>2026 · Vol. I</div>
+      <div>by 瑶瑶 ✦ powered by doubao</div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <div class="kicker">an editor's tool · 给内容人</div>
+      <h1 class="title">
+        Find the <em>angle</em>
+        <span class="zh">选题拆解器</span>
+      </h1>
+    </div>
+    <p class="dek">
+      把一段乱糟糟的素材，挤成 <b>五个能拍能写</b> 的角度。<br>
+      不要正确的废话，<br>只要<em style="font-style:italic">反常识</em>、<em style="font-style:italic">有立场</em>。
+    </p>
+  </section>
+
+  <!-- EDITOR -->
+  <section class="editor">
+    <div class="ed-num">01<small>SOURCE</small></div>
+
+    <div class="ed-box">
+      <textarea id="src" placeholder="粘贴任何素材：聊天记录 / 播客文字稿 / 文章 / 录音转写 / 朋友的吐槽 / 你昨晚做的梦…&#10;&#10;越乱越好。我们要从里面挖被忽略的细节、矛盾点、和你没说出口的判断。"></textarea>
+    </div>
+
+    <aside class="ed-side">
+      <div class="ed-meta">
+        字数 / <span id="cnt">0</span><br>
+        建议 / <span>300+</span><br>
+        模型 / <span>doubao-v2-flash</span>
+      </div>
+      <button class="btn-extract" id="go">
+        <span>拆 <em>·</em> Extract</span>
+        <span class="arrow">→</span>
+      </button>
+      <div class="status" id="status"></div>
+    </aside>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="resultsSection" style="display:none">
+    <div class="results-head">
+      <h2><em>Five</em> angles, picked.</h2>
+      <div class="meta">五个角度 · 按可执行性排序</div>
+    </div>
+
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <footer>
+    <span>The Angle Desk Nº 01</span>
+    <em>— a tool for stubborn editors.</em>
+    <span>瑶瑶 ✦ 2026</span>
+  </footer>
+
+</div>
+
+<script>
+const MIMO = {
+  endpoint: "https://api.xiaomimimo.com/v1/chat/completions",
+  apiKey:   "sk-cc4kclzoechqi1zaxmgqni8b1s402ytxtxafsrved3jlgqxa",
+};
+
+const SYS = `你是一个挑剔的内容主编，专门帮内容创作者从一段原始素材里挖出"能拍能写"的选题。
+
+你的判断标准（按重要性排序）：
+1. 反常识 / 有立场：观点要敢得罪一部分人。不要"正确的废话"。
+2. 挖被忽略的细节：素材里那个一闪而过的矛盾、那个作者自己没意识到的判断、那个跟主流叙事相反的小事实。
+3. 选题标题不要"教程式"：禁止"3 个方法 / 5 个技巧 / 教你 / 学会"这类。要像一个真人在朋友圈说出来的那种钩子。
+4. 钩子开头要"反着来"：前 3 秒不交代背景，直接给冲突 / 反预期 / 不舒服的真相。
+
+输出格式（严格 JSON）：
+{
+  "ideas": [
+    {
+      "title": "选题标题，小红书或抖音口播风格，15-28 字",
+      "point": "核心观点，一句话，必须有立场，30-60 字",
+      "platform": "三选一：抖音口播 / 小红书图文 / 长文",
+      "hook": "钩子开头，30-50 字，要像真人开口讲第一句话"
+    }
+  ]
+}
+必须 5 条。不要解释，不要前后缀，直接输出 JSON。`;
+
+const $ = id => document.getElementById(id);
+const src = $('src'), status = $('status'), go = $('go'), cards = $('cards'), cnt = $('cnt');
+
+src.addEventListener('input', () => cnt.textContent = src.value.length);
+
+async function callMimo(sys, usr) {
+  const models = ["mimo-v2-flash", "mimo-v2.5"];
+  let lastErr;
+  for (const model of models) {
+    try {
+      const r = await fetch(MIMO.endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "api-key": MIMO.apiKey },
+        body: JSON.stringify({
+          model,
+          messages: [{ role: "system", content: sys }, { role: "user", content: usr }],
+          temperature: 0.75,
+          max_tokens: model.startsWith("mimo-v2") ? 8192 : 4096,
+          response_format: { type: "json_object" },
+        }),
+      });
+      if (!r.ok) throw new Error("HTTP " + r.status + " · " + (await r.text()).slice(0,180));
+      const j = await r.json();
+      const msg = j.choices?.[0]?.message || {};
+      const content = msg.content || "";
+      if (!content) throw new Error("content 空 · finish_reason=" + j.choices?.[0]?.finish_reason);
+      return content;
+    } catch (e) {
+      console.warn("[mimo]", model, e.message);
+      lastErr = e;
+    }
+  }
+  throw lastErr;
+}
+
+function setStatus(text, isErr) {
+  status.className = 'status' + (isErr ? ' err' : '');
+  status.innerHTML = text ? (isErr ? text : `<span class="dot"></span>${text}`) : '';
+}
+
+function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function render(ideas) {
+  cards.innerHTML = '';
+  const nums = ['01','02','03','04','05'];
+  const sigs = ['— main story','— side angle','— bonus','— deep cut','— wild card'];
+  ideas.slice(0,5).forEach((it, i) => {
+    const el = document.createElement('article');
+    el.className = 'card';
+    const titleText = (it.title||'').trim();
+    const pointText = (it.point||'').trim();
+    const hookText = (it.hook||'').trim();
+    const platText = (it.platform||'').trim();
+    const copyText = `【${titleText}】\n\n核心观点：${pointText}\n\n适合平台：${platText}\n\n钩子开头：\n${hookText}`;
+    el.innerHTML = `
+      <div class="c-top">
+        <div class="c-num">${nums[i]}</div>
+        <div class="c-platform">${escapeHtml(platText)}</div>
+      </div>
+      <div class="c-rule"></div>
+      <h3 class="c-title">${escapeHtml(titleText)}</h3>
+      <div class="c-label">核心观点</div>
+      <p class="c-point">${escapeHtml(pointText)}</p>
+      <div class="c-hook">${escapeHtml(hookText)}</div>
+      <div class="c-bottom">
+        <button class="copy" data-copy="">⎘ Copy</button>
+        <span class="c-sig">${sigs[i]}</span>
+      </div>
+    `;
+    const btn = el.querySelector('.copy');
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(copyText);
+        btn.textContent = '✓ Copied';
+        btn.classList.add('done');
+        setTimeout(()=>{ btn.textContent='⎘ Copy'; btn.classList.remove('done'); }, 1800);
+      } catch { alert('复制失败，手动选中吧'); }
+    });
+    cards.appendChild(el);
+  });
+  $('resultsSection').style.display = 'block';
+  $('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+go.addEventListener('click', async () => {
+  const text = src.value.trim();
+  if (text.length < 30) {
+    setStatus('素材太短，至少 30 字', true);
+    return;
+  }
+  go.disabled = true;
+  setStatus('正在挖反常识角度…');
+  try {
+    const raw = await callMimo(SYS, "素材如下，请按规则拆出 5 个选题：\n\n" + text);
+    const match = raw.match(/\{[\s\S]*\}/);
+    if (!match) throw new Error("没找到 JSON · " + raw.slice(0,120));
+    const data = JSON.parse(match[0]);
+    if (!Array.isArray(data.ideas) || !data.ideas.length) throw new Error("ideas 字段为空");
+    render(data.ideas);
+    setStatus('');
+  } catch (e) {
+    console.error(e);
+    setStatus('出错了 · ' + e.message, true);
+  } finally {
+    go.disabled = false;
+  }
+});
+
+// keyboard shortcut
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') go.click();
+});
+</script>
+</body>
+</html>
